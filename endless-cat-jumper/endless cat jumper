@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Endless Cat Jumper</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(180deg, #87CEEB 0%, #98FB98 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        #gameCanvas {
+            border: 3px solid #333;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        #controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            backdrop-filter: blur(10px);
+        }
+        
+        #score {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+        }
+        
+        .restart-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        
+        .restart-btn:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    
+    <div id="controls">
+        <h3>🐱 Endless Cat Jumper</h3>
+        <p>Space/Click - Jump</p>
+        <p>Double Jump Available!</p>
+        <p>Avoid Red Obstacles</p>
+        <p>Collect Gold Stars!</p>
+    </div>
+    
+    <div id="score">
+        <h3>🌟 Score: <span id="scoreValue">0</span></h3>
+        <p>Best: <span id="bestScore">0</span></p>
+    </div>
+    
+    <div class="game-over" id="gameOver">
+        <h2>Game Over!</h2>
+        <p>Final Score: <span id="finalScore">0</span></p>
+        <button class="restart-btn" onclick="restartGame()">Play Again</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('scoreValue');
+        const bestScoreEl = document.getElementById('bestScore');
+        const gameOverEl = document.getElementById('gameOver');
+        const finalScoreEl = document.getElementById('finalScore');
+
+        // Set canvas size
+        canvas.width = 800;
+        canvas.height = 600;
+
+        // Game variables
+        const catWidth = 40;
+        const catHeight = 40;
+        const gravity = 0.5;
+        const jumpPower = 12;
+        let score = 0;
+        let bestScore = localStorage.getItem('endlessCatBest') || 0;
+        let gameRunning = true;
+        let jumpCount = 0;
+        let maxJumps = 2;
+        
+        // Cat position and velocity
+        let cat = {
+            x: 100,
+            y: canvas.height - 100,
+            vx: 0,
+            vy: 0,
+            width: catWidth,
+            height: catHeight
+        };
+
+        // Game objects arrays
+        let platforms = [];
+        let obstacles = [];
+        let collectibles = [];
+        let gameSpeed = 2;
+        let frameCount = 0;
+
+        // Initialize best score display
+        bestScoreEl.textContent = bestScore;
+
+        // Draw cat
+        function drawCat() {
+            // Cat body
+            ctx.fillStyle = '#FFA500';
+            ctx.fillRect(cat.x + 5, cat.y + 15, 30, 20);
+            
+            // Cat head
+            ctx.fillRect(cat.x + 10, cat.y + 5, 20, 15);
+            
+            // Ears
+            ctx.beginPath();
+            ctx.moveTo(cat.x + 10, cat.y + 5);
+            ctx.lineTo(cat.x + 7, cat.y);
+            ctx.lineTo(cat.x + 13, cat.y + 5);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.moveTo(cat.x + 27, cat.y + 5);
+            ctx.lineTo(cat.x + 24, cat.y);
+            ctx.lineTo(cat.x + 30, cat.y + 5);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Eyes
+            ctx.fillStyle = '#000';
+            ctx.fillRect(cat.x + 14, cat.y + 8, 3, 3);
+            ctx.fillRect(cat.x + 23, cat.y + 8, 3, 3);
+            
+            // Tail
+            ctx.fillStyle = '#FFA500';
+            ctx.fillRect(cat.x + 30, cat.y + 20, 12, 3);
+            
+            // Legs
+            ctx.fillRect(cat.x + 12, cat.y + 30, 5, 10);
+            ctx.fillRect(cat.x + 23, cat.y + 30, 5, 10);
+        }
+
+        // Draw platform
+        function drawPlatform(platform) {
+            ctx.fillStyle = platform.color;
+            ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+        }
+
+        // Draw obstacle
+        function drawObstacle(obstacle) {
+            ctx.fillStyle = '#FF0000';
+            ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+            
+            // Add danger symbol
+            ctx.fillStyle = '#FFF';
+            ctx.font = '16px Arial';
+            ctx.fillText('!', obstacle.x + obstacle.width/2 - 4, obstacle.y + obstacle.height/2 + 5);
+        }
+
+        // Draw collectible
+        function drawCollectible(collectible) {
+            ctx.fillStyle = '#FFD700';
+            ctx.save();
+            ctx.translate(collectible.x + collectible.width/2, collectible.y + collectible.height/2);
+            ctx.rotate(collectible.rotation);
+            
+            // Draw star
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const angle = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+                const x = Math.cos(angle) * collectible.width/2;
+                const y = Math.sin(angle) * collectible.height/2;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.restore();
+        }
+
+        // Create initial platforms
+        function createInitialPlatforms() {
+            // Starting platform
+            platforms.push({
+                x: 0,
+                y: canvas.height - 50,
+                width: 200,
+                height: 50,
+                color: '#8B4513'
+            });
+            
+            // Generate initial platforms
+            for (let i = 1; i < 8; i++) {
+                platforms.push({
+                    x: i * 150,
+                    y: canvas.height - 100 - Math.random() * 200,
+                    width: 80 + Math.random() * 40,
+                    height: 20,
+                    color: `hsl(${Math.random() * 60 + 30}, 70%, 50%)`
+                });
+            }
+        }
+
+        // Spawn new platform
+        function spawnPlatform() {
+            const lastPlatform = platforms[platforms.length - 1];
+            platforms.push({
+                x: lastPlatform.x + 150 + Math.random() * 100,
+                y: canvas.height - 100 - Math.random() * 250,
+                width: 80 + Math.random() * 60,
+                height: 20,
+                color: `hsl(${Math.random() * 60 + 30}, 70%, 50%)`
+            });
+        }
+
+        // Spawn obstacle
+        function spawnObstacle() {
+            if (Math.random() < 0.3 && platforms.length > 3) {
+                const platform = platforms[platforms.length - 2];
+                obstacles.push({
+                    x: platform.x + platform.width/2 - 15,
+                    y: platform.y - 30,
+                    width: 30,
+                    height: 30
+                });
+            }
+        }
+
+        // Spawn collectible
+        function spawnCollectible() {
+            if (Math.random() < 0.5 && platforms.length > 2) {
+                const platform = platforms[platforms.length - 2];
+                collectibles.push({
+                    x: platform.x + platform.width/2 - 10,
+                    y: platform.y - 40,
+                    width: 20,
+                    height: 20,
+                    rotation: 0
+                });
+            }
+        }
+
+        // Update game
+        function update() {
+            if (!gameRunning) return;
+
+            frameCount++;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw background gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#87CEEB');
+            gradient.addColorStop(1, '#98FB98');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Apply gravity
+            cat.vy += gravity;
+            cat.y += cat.vy;
+
+            // Move platforms left
+            platforms.forEach(platform => {
+                platform.x -= gameSpeed;
+            });
+
+            // Move obstacles left
+            obstacles = obstacles.filter(obstacle => {
+                obstacle.x -= gameSpeed;
+                return obstacle.x + obstacle.width > 0;
+            });
+
+            // Move collectibles left
+            collectibles.forEach(collectible => {
+                collectible.x -= gameSpeed;
+                collectible.rotation += 0.05;
+            });
+
+            // Remove off-screen platforms
+            platforms = platforms.filter(platform => platform.x + platform.width > -50);
+
+            // Check platform collisions
+            let onPlatform = false;
+            for (const platform of platforms) {
+                if (cat.x < platform.x + platform.width &&
+                    cat.x + cat.width > platform.x &&
+                    cat.y < platform.y + platform.height &&
+                    cat.y + cat.height > platform.y) {
+                    
+                    if (cat.vy > 0 && cat.y < platform.y) {
+                        cat.y = platform.y - cat.height;
+                        cat.vy = 0;
+                        jumpCount = 0;
+                        onPlatform = true;
+                    }
+                }
+            }
+
+            // Check obstacle collisions
+            for (const obstacle of obstacles) {
+                if (cat.x < obstacle.x + obstacle.width &&
+                    cat.x + cat.width > obstacle.x &&
+                    cat.y < obstacle.y + obstacle.height &&
+                    cat.y + cat.height > obstacle.y) {
+                    gameOver();
+                    return;
+                }
+            }
+
+            // Check collectible collisions
+            collectibles = collectibles.filter(collectible => {
+                if (cat.x < collectible.x + collectible.width &&
+                    cat.x + cat.width > collectible.x &&
+                    cat.y < collectible.y + collectible.height &&
+                    cat.y + cat.height > collectible.y) {
+                    score += 50;
+                    return false;
+                }
+                return true;
+            });
+
+            // Game over if fallen
+            if (cat.y > canvas.height) {
+                gameOver();
+                return;
+            }
+
+            // Spawn new platforms
+            if (frameCount % 60 === 0) {
+                spawnPlatform();
+            }
+
+            // Spawn obstacles and collectibles
+            if (frameCount % 90 === 0) {
+                spawnObstacle();
+                spawnCollectible();
+            }
+
+            // Increase difficulty
+            if (score > 0 && score % 200 === 0) {
+                gameSpeed += 0.2;
+            }
+
+            // Update score
+            score++;
+            scoreEl.textContent = score;
+
+            // Draw everything
+            platforms.forEach(drawPlatform);
+            obstacles.forEach(drawObstacle);
+            collectibles.forEach(drawCollectible);
+            drawCat();
+
+            requestAnimationFrame(update);
+        }
+
+        // Jump function
+        function jump() {
+            if (jumpCount < maxJumps) {
+                cat.vy = -jumpPower;
+                jumpCount++;
+            }
+        }
+
+        // Game over
+        function gameOver() {
+            gameRunning = false;
+            finalScoreEl.textContent = score;
+            gameOverEl.style.display = 'block';
+            
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('endlessCatBest', bestScore);
+                bestScoreEl.textContent = bestScore;
+            }
+        }
+
+        // Restart game
+        function restartGame() {
+            gameRunning = true;
+            score = 0;
+            jumpCount = 0;
+            gameSpeed = 2;
+            frameCount = 0;
+            
+            cat.x = 100;
+            cat.y = canvas.height - 100;
+            cat.vx = 0;
+            cat.vy = 0;
+            
+            platforms = [];
+            obstacles = [];
+            collectibles = [];
+            
+            createInitialPlatforms();
+            
+            gameOverEl.style.display = 'none';
+            scoreEl.textContent = score;
+        }
+
+        // Controls
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                jump();
+            }
+        });
+
+        canvas.addEventListener('click', () => {
+            jump();
+        });
+
+        // Initialize game
+        createInitialPlatforms();
+        update();
+    </script>
+</body>
+</html>

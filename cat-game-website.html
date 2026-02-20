@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cat Games Hub</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+        
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+        
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        .game-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        .game-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        
+        .game-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .game-description {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .play-btn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .play-btn:hover {
+            background: linear-gradient(45deg, #45a049, #4CAF50);
+        }
+        
+        footer {
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .features {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 30px 0;
+            color: white;
+        }
+        
+        .features h2 {
+            margin-bottom: 15px;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .feature-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🐱 Cat Games Hub</h1>
+        <p class="subtitle">Amazing Cat Adventure Games Collection</p>
+    </header>
+    
+    <main>
+        <div class="games-grid">
+            <div class="game-card" onclick="playGame('3d-house')">
+                <div class="game-icon">🏠</div>
+                <h2 class="game-title">3D Cat House</h2>
+                <p class="game-description">Explore a detailed 3D house as different cat breeds. Free roam simulator with realistic graphics and physics.</p>
+                <a href="3d-cat-house/cat-game.html" class="play-btn">Play Now</a>
+            </div>
+            
+            <div class="game-card" onclick="playGame('endless')">
+                <div class="game-icon">🌟</div>
+                <h2 class="game-title">Endless Cat Jumper</h2>
+                <p class="game-description">Jump endlessly through platforms, collect stars, and avoid obstacles. Double jump available!</p>
+                <a href="endless-cat-jumper/endless-cat-jumper.html" class="play-btn">Play Now</a>
+            </div>
+            
+            <div class="game-card" onclick="playGame('simple')">
+                <div class="game-icon">🎮</div>
+                <h2 class="game-title">Simple Cat Jumper</h2>
+                <p class="game-description">Simple jumping game with basic controls. Perfect for casual gaming fun.</p>
+                <a href="simple-cat-jumper/my-cat-jumper.html" class="play-btn">Play Now</a>
+            </div>
+        </div>
+        
+        <div class="features">
+            <h2>🎮 Game Features</h2>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <strong>🐱 Multiple Cat Breeds</strong>
+                    <p>Choose from Siamese, Persian, Tabby, Black Cat, Calico, and Ginger cats</p>
+                </div>
+                <div class="feature-item">
+                    <strong>🎯 High-Quality Graphics</strong>
+                    <p>3D rendering with shadows, lighting, and realistic materials</p>
+                </div>
+                <div class="feature-item">
+                    <strong>🏆 Score Tracking</strong>
+                    <p>Local storage for best scores and achievements</p>
+                </div>
+                <div class="feature-item">
+                    <strong>📱 Mobile Friendly</strong>
+                    <p>Touch controls and responsive design for all devices</p>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <p>© 2024 Cat Games Hub | Made with ❤️ for cat lovers</p>
+    </footer>
+
+    <script>
+        function playGame(gameType) {
+            // Analytics or tracking could go here
+            console.log('Playing game:', gameType);
+        }
+        
+        // Add some interactivity
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.game-card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.style.animation = 'fadeInUp 0.6s ease-out forwards';
+            });
+        });
+        
+        // Add CSS animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

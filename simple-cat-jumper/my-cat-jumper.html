@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cat Jumper</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(180deg, #87CEEB 0%, #98FB98 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        #gameCanvas {
+            border: 3px solid #333;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            background: linear-gradient(180deg, #87CEEB 0%, #98FB98 100%);
+        }
+        
+        #controls {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        #score {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: white;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    
+    <div id="controls">
+        <h3>Controls</h3>
+        <p>Space - Jump</p>
+        <p>↑ Arrow - Jump</p>
+    </div>
+    
+    <div id="score">
+        <h3>Score: <span id="scoreValue">0</span></h3>
+    </div>
+
+    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('scoreValue');
+
+        const gameWidth = 800;
+        const gameHeight = 600;
+        const catWidth = 50;
+        const catHeight = 50;
+        const playerSpeed = 5;
+        const playerJumpForce = 10;
+        const gravity = 0.5;
+        let score = 0;
+        let playerX = gameWidth / 2 - catWidth / 2;
+        let playerY = gameHeight - 150; // Start higher to see jumping
+        let velocityY = 0;
+
+        function update() {
+            // Clear canvas with game background
+            ctx.clearRect(0, 0, gameWidth, gameHeight);
+            
+            // Draw sky gradient background
+            const gradient = ctx.createLinearGradient(0, 0, 0, gameHeight - 50);
+            gradient.addColorStop(0, '#87CEEB');
+            gradient.addColorStop(1, '#E0F6FF');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, gameWidth, gameHeight - 50);
+            
+            // Draw ground
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(0, gameHeight - 50, gameWidth, 50);
+            
+            // Draw grass
+            ctx.fillStyle = '#228B22';
+            ctx.fillRect(0, gameHeight - 50, gameWidth, 10);
+            
+            // Draw cat body (bigger and more visible)
+            ctx.fillStyle = '#FFA500';
+            ctx.fillRect(playerX, playerY, catWidth, catHeight);
+            
+            // Draw cat head
+            ctx.fillRect(playerX + 5, playerY - 15, 40, 20);
+            
+            // Draw cat features
+            ctx.fillStyle = '#000';
+            // Eyes
+            ctx.fillRect(playerX + 15, playerY - 10, 8, 8);
+            ctx.fillRect(playerX + 27, playerY - 10, 8, 8);
+            // Nose
+            ctx.fillRect(playerX + 22, playerY - 5, 6, 4);
+            
+            // Draw ears
+            ctx.fillStyle = '#FFA500';
+            ctx.fillRect(playerX + 8, playerY - 25, 8, 15);
+            ctx.fillRect(playerX + 34, playerY - 25, 8, 15);
+            
+            // Draw tail
+            ctx.fillRect(playerX + 45, playerY + 20, 20, 8);
+            
+            // Draw legs
+            ctx.fillRect(playerX + 10, playerY + 45, 8, 15);
+            ctx.fillRect(playerX + 32, playerY + 45, 8, 15);
+
+            // Apply physics
+            velocityY += gravity;
+            playerY += velocityY;
+
+            // Ground collision
+            if (playerY + catHeight > gameHeight - 50) {
+                playerY = gameHeight - 50 - catHeight;
+                velocityY = 0;
+            }
+
+            // Top boundary
+            if (playerY < 0) {
+                playerY = 0;
+                velocityY = 0;
+            }
+
+            scoreEl.textContent = score;
+            requestAnimationFrame(update);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ' || e.key === 'ArrowUp') {
+                velocityY = -playerJumpForce;
+                score++;
+            }
+        });
+
+        update();
+    </script>
+</body>
+</html>

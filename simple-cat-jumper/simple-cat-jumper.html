@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Cat Jumper</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(180deg, #87CEEB 0%, #98FB98 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        #gameCanvas {
+            border: 3px solid #333;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        #controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            backdrop-filter: blur(10px);
+        }
+        
+        #score {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .game-title {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-title">🐱 Simple Cat Jumper</div>
+    
+    <canvas id="gameCanvas"></canvas>
+    
+    <div id="controls">
+        <h3>🎮 Controls</h3>
+        <p>Space - Jump</p>
+        <p>↑ Arrow - Jump</p>
+        <p>Jump to score!</p>
+    </div>
+    
+    <div id="score">
+        <h3>🌟 Score: <span id="scoreValue">0</span></h3>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('scoreValue');
+
+        // Set canvas size
+        canvas.width = 800;
+        canvas.height = 600;
+
+        // Game variables
+        const catWidth = 60;
+        const catHeight = 60;
+        const playerJumpForce = 15;
+        const gravity = 0.8;
+        let score = 0;
+        let playerX = canvas.width / 2 - catWidth / 2;
+        let playerY = canvas.height - catHeight - 50;
+        let velocityY = 0;
+        let isJumping = false;
+        let groundY = canvas.height - 50;
+
+        // Cat emoji or simple cat shape
+        function drawCat(x, y) {
+            // Draw cat body
+            ctx.fillStyle = '#FFA500';
+            ctx.fillRect(x + 10, y + 20, 40, 30);
+            
+            // Draw cat head
+            ctx.fillRect(x + 15, y + 5, 30, 25);
+            
+            // Draw ears
+            ctx.beginPath();
+            ctx.moveTo(x + 15, y + 5);
+            ctx.lineTo(x + 10, y - 5);
+            ctx.lineTo(x + 20, y + 5);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.moveTo(x + 40, y + 5);
+            ctx.lineTo(x + 35, y - 5);
+            ctx.lineTo(x + 45, y + 5);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Draw eyes
+            ctx.fillStyle = '#000';
+            ctx.fillRect(x + 20, y + 10, 5, 5);
+            ctx.fillRect(x + 35, y + 10, 5, 5);
+            
+            // Draw tail
+            ctx.fillStyle = '#FFA500';
+            ctx.fillRect(x + 45, y + 30, 15, 5);
+            
+            // Draw legs
+            ctx.fillRect(x + 15, y + 45, 8, 15);
+            ctx.fillRect(x + 37, y + 45, 8, 15);
+        }
+
+        function drawGround() {
+            // Draw ground
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+            
+            // Draw grass
+            ctx.fillStyle = '#228B22';
+            ctx.fillRect(0, groundY, canvas.width, 10);
+        }
+
+        function drawBackground() {
+            // Sky gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#87CEEB');
+            gradient.addColorStop(1, '#98FB98');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw clouds
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.beginPath();
+            ctx.arc(100, 100, 30, 0, Math.PI * 2);
+            ctx.arc(130, 100, 35, 0, Math.PI * 2);
+            ctx.arc(160, 100, 30, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(600, 150, 25, 0, Math.PI * 2);
+            ctx.arc(625, 150, 30, 0, Math.PI * 2);
+            ctx.arc(650, 150, 25, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function update() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw background
+            drawBackground();
+            
+            // Draw ground
+            drawGround();
+            
+            // Draw cat
+            drawCat(playerX, playerY);
+
+            // Apply gravity
+            velocityY += gravity;
+            playerY += velocityY;
+
+            // Ground collision
+            if (playerY + catHeight > groundY) {
+                playerY = groundY - catHeight;
+                velocityY = 0;
+                isJumping = false;
+            }
+
+            // Prevent going above canvas
+            if (playerY < 0) {
+                playerY = 0;
+                velocityY = 0;
+            }
+
+            // Update score
+            scoreEl.textContent = score;
+            
+            // Continue game loop
+            requestAnimationFrame(update);
+        }
+
+        // Controls
+        document.addEventListener('keydown', (e) => {
+            if ((e.key === ' ' || e.key === 'ArrowUp') && !isJumping) {
+                e.preventDefault();
+                velocityY = -playerJumpForce;
+                isJumping = true;
+                score += 10; // Add points for jumping
+            }
+        });
+
+        // Also allow click/tap to jump
+        canvas.addEventListener('click', () => {
+            if (!isJumping) {
+                velocityY = -playerJumpForce;
+                isJumping = true;
+                score += 10;
+            }
+        });
+
+        // Start game
+        update();
+    </script>
+</body>
+</html>

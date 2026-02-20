@@ -1,0 +1,9 @@
+@echo off
+echo Starting Cat Games Hub Website...
+echo.
+echo Opening browser...
+start http://localhost:3000
+echo.
+echo Starting server...
+node simple-server.js
+pause
